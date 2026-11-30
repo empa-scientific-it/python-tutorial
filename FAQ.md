@@ -2,11 +2,11 @@
 
 ## What will be the workshop schedule?
 
-Each topic lasts 2 hours and includes a walk-through of the theoretical concepts, a hands-on session and Q&A. At the end of each day we will have 1 extra hour to answer additional questions.
+Each topic lasts 2-2.5 hours and includes a walk-through of the theoretical concepts, a hands-on session and Q&A. At the end of each day we will have extra time to answer additional questions.
 
 ## Which operating system should I use?
 
-There is no specific requirement for the operating system. The training will be conducted on [binder](https://mybinder.org/) using Jupyter notebooks, which are browser-based, so an updated browser is the only requirement. Chrome-based or Firefox usually work better with Jupyter notebooks, but this is only a suggestion.
+There is no specific requirement for the operating system. The training will be conducted using Jupyter notebooks, which are browser-based, so an updated browser is the only requirement. Chrome-based or Firefox usually work better with Jupyter notebooks, but this is only a suggestion.
 
 ## Do I have to install any software beforehand?
 
@@ -18,23 +18,7 @@ If you plan to install Python locally, we recommend using Python 3.8 at the mini
 
 ## Will the workshop cover the topic X?
 
-The workshop will cover the fundamentals of the language, and the topics we will explore include:
-
-Basic:
-- Basic syntax and data types
-- Control flow, loops, and exceptions
-- Functions
-- File handling
-- Object-oriented programming
-- Modules and packages
-
-Advanced:
-- Manage Python project
-- Advanced functions
-- Functional programming
-- Advanced Object-oriented programming
-- Parallelism and concurrency
-- Libraries
+The workshop will cover the fundamentals of the language. You can see the list of included topics [here](00_index.ipynb).
 
 ## How do I test my solutions?
 
@@ -54,8 +38,7 @@ The first line `%%ipytest` tells IPython to run the cell in a special manner: in
 All you have to do is to work on your solution inside the function definition `solution_exercise5`. If you need to load modules or define other functions, you can do it in the same cell.
 To avoid breaking the solution testing mechanism, **do not rename** the function and **do not remove the first line** from the cell.
 
-To run the cell and test your solution, select it and press `Shift + Enter`  or the `Run cell` command of Jupyter. The output will tell you whether your solution is correct. If it is not, you will receive an error message along with the output of the failed tests.
-
+To run the cell and test your solution, select it and press `Shift + Enter` or the `Run cell` command of Jupyter. The output will tell you whether your solution is correct. If it is not, you will receive an error message along with the output of the failed tests.
 
 ## Why do all my solutions suddenly fail with `TypeError: list indices must be integers or slices, not type`?
 
