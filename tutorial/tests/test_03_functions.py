@@ -1,5 +1,9 @@
 import inspect
 import pathlib
+import random
+import re
+import signal
+import time
 from collections import Counter
 from string import ascii_lowercase, ascii_uppercase
 from typing import Any
@@ -67,6 +71,25 @@ def test_greet(
 
 
 # Part 1
+def assert_area_matches(result: Any, expected: str) -> None:
+    """Compare two area strings by their numeric value.
+
+    Both `round(area, 2)` (e.g., "60000.0 cm^2") and `f"{area:.2f}"`
+    (e.g., "60000.00 cm^2") are accepted.
+    """
+    suffix = " cm^2"
+    assert isinstance(result, str), "Result should be a string"
+    assert result.endswith(suffix), f"Result should end with '{suffix}'"
+    assert re.fullmatch(r"-?\d+\.\d{1,2}", result.removesuffix(suffix)), (
+        "The area should be a number with one or two decimal places, "
+        f"e.g., '3.85 cm^2' or '60000.0 cm^2', got '{result}'"
+    )
+    value = float(result.removesuffix(suffix))
+    assert value == pytest.approx(float(expected.removesuffix(suffix)), abs=1e-9), (
+        "Incorrect area calculation"
+    )
+
+
 def reference_calculate_basic_area(length: float, width: float) -> str:
     """Reference solution for Part 1: basic area calculation."""
     area = round(length * width, 2)
@@ -105,8 +128,7 @@ def test_calculate_basic_area(length: float, width: float, function_to_test):
     validate_basic_area_signature(function_to_test)
     expected = reference_calculate_basic_area(length, width)
     result = function_to_test(length, width)
-    assert isinstance(result, str), "Result should be a string"
-    assert expected == result, "Incorrect area calculation or formatting"
+    assert_area_matches(result, expected)
 
 
 # Part 2
@@ -168,8 +190,7 @@ def test_calculate_metric_area(length, width, unit, function_to_test):
     validate_metric_area_signature(function_to_test)
     expected = reference_calculate_metric_area(length, width, unit)
     result = function_to_test(length, width, unit)
-    assert isinstance(result, str), "Result should be a string"
-    assert expected == result, "Incorrect area calculation or formatting"
+    assert_area_matches(result, expected)
 
 
 # Part 3
@@ -230,8 +251,7 @@ def test_calculate_area(length, width, unit, function_to_test):
     validate_area_signature(function_to_test)
     result = function_to_test(length, width, unit)
     expected = reference_calculate_area(length, width, unit)
-    assert isinstance(result, str), "Result should be a string"
-    assert expected == result, "Incorrect area calculation or formatting"
+    assert_area_matches(result, expected)
 
 
 @pytest.mark.parametrize(
@@ -293,10 +313,16 @@ def test_combine_anything(args: Any, function_to_test) -> None:
 
 
 def reference_longest_sequence(nums: list[int]) -> int:
-    """
-    Find the longest consecutive sequence of integers
+    """Any correct solution works here, including the fast one from Part 2"""
+    return reference_fast_longest_sequence(nums)
 
-    This is the best solution achievable: O(n)
+
+def reference_fast_longest_sequence(nums: list[int]) -> int:
+    """
+    Find the longest consecutive sequence of integers in O(n)
+
+    Count a sequence only from its first number (num - 1 is not in the set),
+    so each number is visited at most twice.
     """
     longest = 0
     nums_set = set(nums)
@@ -315,27 +341,60 @@ def reference_longest_sequence(nums: list[int]) -> int:
     return longest
 
 
-@pytest.mark.parametrize(
-    "input_nums",
-    [
-        [100, 4, 200, 1, 3, 2],
-        [0, 3, 7, 2, 5, 8, 4, 6, 0, 1],
-        [0, 2, 14, 12, 4, 18, 16, 8, 10, 6],
-    ],
-)
+def make_long_sequence_input(n: int, seed: int = 348) -> list[int]:
+    """
+    Shuffle one run of n // 2 consecutive integers with sparse random ones
+
+    The long run makes any O(n^2) approach (e.g., `in` on a list, or walking
+    a run from every element instead of only from its start) take minutes.
+    """
+    rng = random.Random(seed)
+    long_run = list(range(n // 2))
+    sparse = rng.sample(range(n, 10 * n), n - n // 2)
+    nums = long_run + sparse
+    rng.shuffle(nums)
+    return nums
+
+
+longest_sequence_inputs = [
+    [100, 4, 200, 1, 3, 2],
+    [0, 3, 7, 2, 5, 8, 4, 6, 0, 1],
+    [0, 2, 14, 12, 4, 18, 16, 8, 10, 6],
+]
+
+
+@pytest.mark.parametrize("input_nums", longest_sequence_inputs)
 def test_longest_sequence(input_nums: list[int], function_to_test) -> None:
     assert function_to_test(input_nums) == reference_longest_sequence(input_nums)
 
 
-@pytest.mark.timeout(60)
+FAST_SEQUENCE_TIME_LIMIT = 5  # seconds
+
+# pytest-timeout's "thread" method (the only one on Windows) calls os._exit(),
+# which would kill the Jupyter kernel running %%ipytest. Interrupt with SIGALRM
+# where it exists; elsewhere, only check the elapsed time after the call.
+if hasattr(signal, "SIGALRM"):
+    fast_sequence_timeout = pytest.mark.timeout(
+        FAST_SEQUENCE_TIME_LIMIT, method="signal"
+    )
+else:
+    fast_sequence_timeout = pytest.mark.timeout(0)  # disabled
+
+
+@fast_sequence_timeout
 @pytest.mark.parametrize(
     "input_nums",
-    [
-        [int(x) for x in read_data("longest_10000.txt").read_text().splitlines()],
-    ],
+    [*longest_sequence_inputs, make_long_sequence_input(100_000)],
 )
-def test_longest_sequence_best(input_nums: list[int], function_to_test) -> None:
-    assert function_to_test(input_nums) == reference_longest_sequence(input_nums)
+def test_fast_longest_sequence(input_nums: list[int], function_to_test) -> None:
+    start = time.perf_counter()
+    result = function_to_test(input_nums)
+    elapsed = time.perf_counter() - start
+    assert elapsed <= FAST_SEQUENCE_TIME_LIMIT, (
+        f"Your function took {elapsed:.1f} s, "
+        f"more than the {FAST_SEQUENCE_TIME_LIMIT} s limit"
+    )
+    assert result == reference_fast_longest_sequence(input_nums)
 
 
 #
