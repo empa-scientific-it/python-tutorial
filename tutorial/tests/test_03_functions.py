@@ -1,5 +1,6 @@
 import inspect
 import pathlib
+import random
 from collections import Counter
 from string import ascii_lowercase, ascii_uppercase
 from typing import Any
@@ -308,10 +309,16 @@ def test_combine_anything(args: Any, function_to_test) -> None:
 
 
 def reference_longest_sequence(nums: list[int]) -> int:
-    """
-    Find the longest consecutive sequence of integers
+    """Any correct solution works here, including the fast one from Part 2"""
+    return reference_fast_longest_sequence(nums)
 
-    This is the best solution achievable: O(n)
+
+def reference_fast_longest_sequence(nums: list[int]) -> int:
+    """
+    Find the longest consecutive sequence of integers in O(n)
+
+    Count a sequence only from its first number (num - 1 is not in the set),
+    so each number is visited at most twice.
     """
     longest = 0
     nums_set = set(nums)
@@ -330,32 +337,40 @@ def reference_longest_sequence(nums: list[int]) -> int:
     return longest
 
 
-def reference_longest_sequence_best(nums: list[int]) -> int:
-    """The O(n) solution above already handles very long lists"""
-    return reference_longest_sequence(nums)
+def make_long_sequence_input(n: int, seed: int = 348) -> list[int]:
+    """
+    Shuffle one run of n // 2 consecutive integers with sparse random ones
+
+    The long run makes any O(n^2) approach (e.g., `in` on a list, or walking
+    a run from every element instead of only from its start) take minutes.
+    """
+    rng = random.Random(seed)
+    long_run = list(range(n // 2))
+    sparse = rng.sample(range(n, 10 * n), n - n // 2)
+    nums = long_run + sparse
+    rng.shuffle(nums)
+    return nums
 
 
-@pytest.mark.parametrize(
-    "input_nums",
-    [
-        [100, 4, 200, 1, 3, 2],
-        [0, 3, 7, 2, 5, 8, 4, 6, 0, 1],
-        [0, 2, 14, 12, 4, 18, 16, 8, 10, 6],
-    ],
-)
+longest_sequence_inputs = [
+    [100, 4, 200, 1, 3, 2],
+    [0, 3, 7, 2, 5, 8, 4, 6, 0, 1],
+    [0, 2, 14, 12, 4, 18, 16, 8, 10, 6],
+]
+
+
+@pytest.mark.parametrize("input_nums", longest_sequence_inputs)
 def test_longest_sequence(input_nums: list[int], function_to_test) -> None:
     assert function_to_test(input_nums) == reference_longest_sequence(input_nums)
 
 
-@pytest.mark.timeout(60)
+@pytest.mark.timeout(5)
 @pytest.mark.parametrize(
     "input_nums",
-    [
-        [int(x) for x in read_data("longest_10000.txt").read_text().splitlines()],
-    ],
+    [*longest_sequence_inputs, make_long_sequence_input(100_000)],
 )
-def test_longest_sequence_best(input_nums: list[int], function_to_test) -> None:
-    assert function_to_test(input_nums) == reference_longest_sequence_best(input_nums)
+def test_fast_longest_sequence(input_nums: list[int], function_to_test) -> None:
+    assert function_to_test(input_nums) == reference_fast_longest_sequence(input_nums)
 
 
 #
