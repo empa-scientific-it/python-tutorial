@@ -67,6 +67,24 @@ def test_greet(
 
 
 # Part 1
+def assert_area_matches(result: Any, expected: str) -> None:
+    """Compare two area strings by their numeric value.
+
+    Both `round(area, 2)` (e.g., "60000.0 cm^2") and `f"{area:.2f}"`
+    (e.g., "60000.00 cm^2") are accepted.
+    """
+    suffix = " cm^2"
+    assert isinstance(result, str), "Result should be a string"
+    assert result.endswith(suffix), f"Result should end with '{suffix}'"
+    try:
+        value = float(result.removesuffix(suffix))
+    except ValueError:
+        pytest.fail(f"Result should start with a number, got '{result}'")
+    assert value == pytest.approx(float(expected.removesuffix(suffix)), abs=1e-9), (
+        "Incorrect area calculation"
+    )
+
+
 def reference_calculate_basic_area(length: float, width: float) -> str:
     """Reference solution for Part 1: basic area calculation."""
     area = round(length * width, 2)
@@ -105,8 +123,7 @@ def test_calculate_basic_area(length: float, width: float, function_to_test):
     validate_basic_area_signature(function_to_test)
     expected = reference_calculate_basic_area(length, width)
     result = function_to_test(length, width)
-    assert isinstance(result, str), "Result should be a string"
-    assert expected == result, "Incorrect area calculation or formatting"
+    assert_area_matches(result, expected)
 
 
 # Part 2
@@ -168,8 +185,7 @@ def test_calculate_metric_area(length, width, unit, function_to_test):
     validate_metric_area_signature(function_to_test)
     expected = reference_calculate_metric_area(length, width, unit)
     result = function_to_test(length, width, unit)
-    assert isinstance(result, str), "Result should be a string"
-    assert expected == result, "Incorrect area calculation or formatting"
+    assert_area_matches(result, expected)
 
 
 # Part 3
@@ -230,8 +246,7 @@ def test_calculate_area(length, width, unit, function_to_test):
     validate_area_signature(function_to_test)
     result = function_to_test(length, width, unit)
     expected = reference_calculate_area(length, width, unit)
-    assert isinstance(result, str), "Result should be a string"
-    assert expected == result, "Incorrect area calculation or formatting"
+    assert_area_matches(result, expected)
 
 
 @pytest.mark.parametrize(
@@ -315,6 +330,11 @@ def reference_longest_sequence(nums: list[int]) -> int:
     return longest
 
 
+def reference_longest_sequence_best(nums: list[int]) -> int:
+    """The O(n) solution above already handles very long lists"""
+    return reference_longest_sequence(nums)
+
+
 @pytest.mark.parametrize(
     "input_nums",
     [
@@ -335,7 +355,7 @@ def test_longest_sequence(input_nums: list[int], function_to_test) -> None:
     ],
 )
 def test_longest_sequence_best(input_nums: list[int], function_to_test) -> None:
-    assert function_to_test(input_nums) == reference_longest_sequence(input_nums)
+    assert function_to_test(input_nums) == reference_longest_sequence_best(input_nums)
 
 
 #

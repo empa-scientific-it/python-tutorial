@@ -60,14 +60,18 @@ class AstParser:
 
         return called_functions
 
-    def get_solution_code(self, name: str) -> str:
+    def get_solution_code(self, name: str) -> str | None:
         """
         Find the respective reference solution for the executed function.
         Create a str containing its code and the code of all other functions used,
         whether coming from the same file or an imported one.
+        Return None if the test module has no reference solution for it.
         """
 
-        solution_functions = self.called_function_names[f"reference_{name}"]
+        solution_functions = self.called_function_names.get(f"reference_{name}")
+        if solution_functions is None:
+            return None
+
         solution_code = ""
 
         for f in solution_functions:
