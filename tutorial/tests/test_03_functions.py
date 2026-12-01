@@ -1,6 +1,9 @@
 import inspect
 import pathlib
 import random
+import re
+import signal
+import time
 from collections import Counter
 from string import ascii_lowercase, ascii_uppercase
 from typing import Any
@@ -77,10 +80,11 @@ def assert_area_matches(result: Any, expected: str) -> None:
     suffix = " cm^2"
     assert isinstance(result, str), "Result should be a string"
     assert result.endswith(suffix), f"Result should end with '{suffix}'"
-    try:
-        value = float(result.removesuffix(suffix))
-    except ValueError:
-        pytest.fail(f"Result should start with a number, got '{result}'")
+    assert re.fullmatch(r"-?\d+\.\d{1,2}", result.removesuffix(suffix)), (
+        "The area should be a number with one or two decimal places, "
+        f"e.g., '3.85 cm^2' or '60000.0 cm^2', got '{result}'"
+    )
+    value = float(result.removesuffix(suffix))
     assert value == pytest.approx(float(expected.removesuffix(suffix)), abs=1e-9), (
         "Incorrect area calculation"
     )
@@ -364,13 +368,33 @@ def test_longest_sequence(input_nums: list[int], function_to_test) -> None:
     assert function_to_test(input_nums) == reference_longest_sequence(input_nums)
 
 
-@pytest.mark.timeout(5)
+FAST_SEQUENCE_TIME_LIMIT = 5  # seconds
+
+# pytest-timeout's "thread" method (the only one on Windows) calls os._exit(),
+# which would kill the Jupyter kernel running %%ipytest. Interrupt with SIGALRM
+# where it exists; elsewhere, only check the elapsed time after the call.
+if hasattr(signal, "SIGALRM"):
+    fast_sequence_timeout = pytest.mark.timeout(
+        FAST_SEQUENCE_TIME_LIMIT, method="signal"
+    )
+else:
+    fast_sequence_timeout = pytest.mark.timeout(0)  # disabled
+
+
+@fast_sequence_timeout
 @pytest.mark.parametrize(
     "input_nums",
     [*longest_sequence_inputs, make_long_sequence_input(100_000)],
 )
 def test_fast_longest_sequence(input_nums: list[int], function_to_test) -> None:
-    assert function_to_test(input_nums) == reference_fast_longest_sequence(input_nums)
+    start = time.perf_counter()
+    result = function_to_test(input_nums)
+    elapsed = time.perf_counter() - start
+    assert elapsed <= FAST_SEQUENCE_TIME_LIMIT, (
+        f"Your function took {elapsed:.1f} s, "
+        f"more than the {FAST_SEQUENCE_TIME_LIMIT} s limit"
+    )
+    assert result == reference_fast_longest_sequence(input_nums)
 
 
 #
