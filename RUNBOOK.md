@@ -46,7 +46,7 @@ A chronological checklist for organizing a Python tutorial at Empa. Use the **T-
 
 ## T-1 · The day before tutorial starts
 
-- [ ] Purchase an OpenAI API key for the AI helper
+- [ ] Create an API key for the AI helper
   - [ ] Store it in a secure note somewhere and decide how to share it (for example Bitwarden)
 - [ ] Send email to all participants. Include:
   - [ ] Link to Renku and instructions on how to create account/log in
