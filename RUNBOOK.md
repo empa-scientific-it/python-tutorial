@@ -10,6 +10,7 @@ A chronological checklist for organizing a Python tutorial at Empa. Use the **T-
 
 - [ ] Inform **LeadCampus** of the scheduled tutorial dates
   - [ ] Confirm the maximum number of participants
+  - [ ] Expand the waiting list, if needed
 - [ ] Book a suitable tutorial room
 
 
@@ -24,22 +25,33 @@ A chronological checklist for organizing a Python tutorial at Empa. Use the **T-
 - [ ] Send an institution-wide email to announce the upcoming tutorial
 
 
-## T-1 week · One week before tutorial start
+## T-1 week · One week before tutorial starts
 
 - [ ] **If the tutorial runs on the Renku platform:** submit a resource request to Renkulab
   - Required info: number of participants, CPU/RAM specs, dates, timetable
   - Submit at [this link](https://renku.notion.site/ac0228ddcc1e4391840d961d1c10a4dc)
 - [ ] Book the **coffee break catering** with Empa catering staff (**must be** after the tutorial's deadline)
+  - Lead Campus can also take care of the order and communication with SV Group
 
 > [!WARNING]
 > Double-check if Renku's link to submit a resource request is still valid.
 > If not, contact them directly via email.
 
 
-## T-2 to T-3 days · A few days before tutorial start
+## T-2 to T-3 days · A few days before tutorial starts
 
 - [ ] Ask **LeadCampus** for the **final attendee list**
-  - Used to collect signatures and track attendance (present/absent per session)
+  - Used to collect signatures and track attendance (present/absent per day)
+
+
+## T-1 · The day before tutorial starts
+
+- [ ] Create an API key for the AI helper
+  - [ ] Store it in a secure note somewhere and decide how to share it (for example Bitwarden)
+- [ ] Send email to all participants. Include:
+  - [ ] Link to Renku and instructions on how to create account/log in
+    - They can launch the session the day before, to save time the first morning of the tutorial
+    - The link for the API key
 
 
 ## T+2 weeks · Within two weeks after the tutorial ends
